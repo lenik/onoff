@@ -43,10 +43,16 @@ meson compile -C build
 meson install -C build --destdir=%{buildroot}
 
 %files
+%{_bindir}/on
+%{_bindir}/off
+%{_bindir}/onoff
+%{_bindir}/onoff-img
 %{_datadir}/bash-completion/completions/onoff
 %{_datadir}/onoff/
 %{_datadir}/setup/%{name}/
 %{_datadir}/locale/*/LC_MESSAGES/onoff.mo
+%{_mandir}/man1/onoff.1*
+%{_mandir}/man1/onoff-img.1*
 %{_mandir}/*/man1/onoff.1*
 %{_mandir}/*/man1/onoff-img.1*
 %{_datadir}/doc/onoff/
