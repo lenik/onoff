@@ -5,18 +5,27 @@
     : ${PROGRAM_SYNTAX:=[OPTIONS] [--] ...}
 
     . shlib-import cliboot
-    option -r --read-only       'Disable overlay mount'
-    option -s --sudo            'Use sudo to execute mount/umount'
-    option -t --use-rotmp       'Mount lowerdir (readonly) in different dir'
-    option -O --overlay-in =DIR 'Mount overlayfs in specific dir'
+    option -f --fuse                    'Use FUSE to mount image and overlay'
+    option -r --read-only               'Disable overlay mount'
+    option -s --sudo                    'Use sudo to execute mount/umount'
+    option -t --use-rotmp               'Mount lowerdir (readonly) in different dir'
+    option -O --overlay-in =DIR         'Mount overlayfs in specific dir'
+    option -u --map-uid ="OLD[:NEW]"    'Rewrite UID (via bind idmap overlay)'
+    option -g --map-gid ="OLD[:NEW]"    'Rewrite GID (via bind idmap overlay)'
+    option -b --map-both ="OLD[:NEW]"   'Rewrite both UID/GID (via bind idmap overlay)'
     option -q --quiet
     option -v --verbose
     option -h --help
     option    --version
 
+    use_fuse=
     read_only=
+    use_sudo=
     rotmp=
     overlay_in=
+    map_uids=()
+    map_gids=()
+    map_both=()
 
     MOUNT=mount
     UMOUNT=umount
@@ -28,16 +37,22 @@
 
 function setopt() {
     case "$1" in
+        -f|--fuse)
+            use_fuse=1;;
         -r|--read-only)
             read_only=1;;
         -s|--sudo)
-            MOUNT="sudo mount"
-            UMOUNT="sudo umount"
-            ;;
+            use_sudo=1;;
         -t|--use-rotmp)
             rotmp=1;;
         -O|--overlay-in)
             overlay_in="$2";;
+        -u|--map-uid)
+            map_uids+=("$2");;
+        -g|--map-gid)
+            map_gids+=("$2");;
+        -b|--map-both)
+            map_both+=("$2");;
         -h|--help)
             help $1; exit;;
         -q|--quiet)
@@ -93,11 +108,18 @@ function main() {
             done
         fi
 
+        has_idmap=
+        if [ "${#map_uids[@]}" -gt 0 -o "${#map_gids[@]}" -gt 0 -o "${#map_both[@]}" -gt 0 ]; then
+            has_idmap=1
+        fi
+
         lower=
+        mapdir=
         worktmp=
         rd_lower=
+        rd_mapdir=
         rd_worktmp=
-        if [ -n "$ovl" ]; then
+        if [ -n "$ovl" -o -n "$has_idmap" ] || [ "$act" = off -a -d "$dir/.$name.rotmp" ]; then
             for t in "$dir/.$name.d" "$dir/.$name.tmp"; do
                 if [ -d "$t" ]; then
                     lower="$t"
@@ -105,13 +127,30 @@ function main() {
                 fi
             done
             if [ -z "$lower" ]; then
-                lower="$dir/$name"
-                if [ -n "$rotmp" ]; then
+                if [ -n "$rotmp" ] || [ -z "$ovl" ] || [ "$act" = off -a -d "$dir/.$name.rotmp" ]; then
                     lower="$dir/.$name.rotmp"
                     rd_lower=1
+                else
+                    lower="$dir/$name"
                 fi
             fi
             _log2 "Lower-Dir: $lower"
+        elif [ "$act" = off ]; then
+            for t in "$dir/.$name.d" "$dir/.$name.tmp"; do
+                if [ -d "$t" ] && mountpoint -q "$t" 2>/dev/null; then
+                    lower="$t"
+                    _log2 "Lower-Dir: $lower"
+                    break
+                fi
+            done
+        fi
+
+        if [ -n "$ovl" ]; then
+            if [ -n "$has_idmap" ] || [ "$act" = off -a -d "$dir/.$name.maptmp" ]; then
+                mapdir="$dir/.$name.maptmp"
+                rd_mapdir=1
+                _log2 "Map-Dir: $mapdir"
+            fi
 
             worktmp="$dir/.$name.worktmp"
             rd_worktmp=1
@@ -125,6 +164,10 @@ function main() {
                 done < <(LANG=C df "$dir")
             fi
             _log2 "Work-Tmp: $worktmp"
+        elif [ "$act" = off -a -d "$dir/.$name.maptmp" ]; then
+            mapdir="$dir/.$name.maptmp"
+            rd_mapdir=1
+            _log2 "Map-Dir: $mapdir"
         fi
 
         mntp=
@@ -160,9 +203,9 @@ function on() {
         mkdir -p "$mntp" || quit "Can't create mount point $mntp"
     fi
 
-    if [ -z "$ovl" ]; then
+    if [ -z "$ovl" -a -z "$has_idmap" ]; then
         _log1 "Mount $img on $mntp"
-        sudocmd $MOUNT "$img" "$mntp" || quit "Can't mount $img"
+        mount_img "$img" "$mntp" "${read_only:+1}" || quit "Can't mount $img"
         return
     fi
 
@@ -170,47 +213,88 @@ function on() {
         _log2 "Create lower dir: $lower"
         mkdir -p "$lower" || quit "Can't create lower dir $lower"
     fi
-    
+
+    if [ -z "$ovl" ]; then
+        _log1 "Mount $img on $lower"
+        mount_img "$img" "$lower" "${read_only:+1}" || quit "Can't mount $img"
+
+        _log1 "Mount idmap bind $lower on $mntp"
+        if ! mount_idmap "$lower" "$mntp"; then
+            _error "Failed to mount idmap bind. Auto unmount..."
+            unmount_dir "$lower"
+            if [ "$rd_lower" = 1 -a -d "$lower" ]; then
+                rmdir "$lower"
+            fi
+            quit "Can't mount idmap bind $lower on $mntp."
+        fi
+        return
+    fi
+
+    if [ -n "$mapdir" -a ! -d "$mapdir" ]; then
+        _log2 "Create map dir: $mapdir"
+        mkdir -p "$mapdir" || quit "Can't create map dir $mapdir"
+    fi
+
     if [ ! -d "$worktmp" ]; then
         _log2 "Create work tmp: $worktmp"
         mkdir -p "$worktmp" || quit "Can't create work tmp $worktmp"
     fi
 
     _log1 "Mount read-only $img on $lower"
-    sudocmd $MOUNT -o ro,loop "$img" "$lower" || quit "Can't mount read-only $img"
+    mount_img "$img" "$lower" 1 || quit "Can't mount read-only $img"
 
-    _log1 "Mount overlay $lower+$ovl on $mntp"
-    if ! sudocmd $MOUNT -t overlay none "$mntp" \
-            -o "workdir=$worktmp,lowerdir=$lower,upperdir=$ovl"; then
+    local ovl_lower="$lower"
+    if [ -n "$mapdir" ]; then
+        _log1 "Mount idmap bind $lower on $mapdir"
+        if ! mount_idmap "$lower" "$mapdir"; then
+            _error "Failed to mount idmap bind. Auto unmount..."
+            unmount_dir "$lower"
+            if [ "$rd_mapdir" = 1 -a -d "$mapdir" ]; then
+                rmdir "$mapdir"
+            fi
+            quit "Can't mount idmap bind $lower on $mapdir."
+        fi
+        ovl_lower="$mapdir"
+    fi
+
+    _log1 "Mount overlay $ovl_lower+$ovl on $mntp"
+    if ! mount_overlay "$ovl_lower" "$ovl" "$worktmp" "$mntp"; then
         _error "Failed to mount overlay. Auto unmount..."
-        sudocmd $UMOUNT "$lower"
+        if [ -n "$mapdir" ]; then
+            unmount_dir "$mapdir"
+        fi
+        unmount_dir "$lower"
 
-        quit "Can't mount overlay $lower+$ovl."
+        quit "Can't mount overlay $ovl_lower+$ovl."
     fi
 
     _log1 "Mount overlay succeeded."
 }
 
 function off() {
-    if [ -z "$ovl" ]; then
-        if [ -d "$mntp" ]; then
-            _log1 "Unmount $mntp"
-            sudocmd $UMOUNT "$mntp"
-        fi
-    else
-        if [ -d "$mntp" ]; then
-            _log1 "Unmount $mntp"
-            sudocmd $UMOUNT "$mntp"
-        fi
-        if [ -d "$lower" ]; then
-            _log1 "Unmount $lower"
-            sudocmd $UMOUNT "$lower"
-        fi
+    if [ -d "$mntp" ]; then
+        _log1 "Unmount $mntp"
+        unmount_dir "$mntp"
+    fi
+
+    if [ -n "$mapdir" -a -d "$mapdir" ]; then
+        _log1 "Unmount $mapdir"
+        unmount_dir "$mapdir"
+    fi
+
+    if [ -n "$lower" -a -d "$lower" ]; then
+        _log1 "Unmount $lower"
+        unmount_dir "$lower"
     fi
 
     if [ "$rd_worktmp" = 1 -a -d "$worktmp" ]; then
         _log2 "Auto remove work tmp $worktmp."
         rm -fr "$worktmp"
+    fi
+
+    if [ "$rd_mapdir" = 1 -a -d "$mapdir" ]; then
+        _log2 "Auto remove map dir $mapdir."
+        rmdir "$mapdir"
     fi
 
     if [ "$rd_lower" = 1 -a -d "$lower" ]; then
@@ -221,6 +305,297 @@ function off() {
     if [ "$rd_mnt" = 1 -a -d "$mntp" ]; then
         _log2 "Auto remove mount point $mntp."
         rmdir "$mntp"
+    fi
+}
+
+function mount_img() {
+    local src="$1"
+    local dst="$2"
+    local ro="$3"
+    local ext_lc="${ext,,}"
+
+    if [ -n "$use_fuse" ]; then
+        mount_img_fuse "$src" "$dst" "$ro" "$ext_lc"
+        return $?
+    fi
+
+    case "$ext_lc" in
+        .dwarfs|.dw)
+            local opts="allow_other"
+            [ -n "$ro" ] && opts="$opts,readonly"
+            sudocmd $MOUNT -t dwarfs -o "$opts" "$src" "$dst"
+            ;;
+        *)
+            if [ -n "$ro" ]; then
+                sudocmd $MOUNT -o ro,loop "$src" "$dst"
+            else
+                sudocmd $MOUNT "$src" "$dst"
+            fi
+            ;;
+    esac
+}
+
+function mount_img_fuse() {
+    local src="$1"
+    local dst="$2"
+    local ro="$3"
+    local ext_lc="$4"
+
+    case "$ext_lc" in
+        .dwarfs|.dw)
+            which dwarfs >/dev/null 2>&1 || quit "dwarfs is required for FUSE mount of $ext"
+            if [ -n "$ro" ]; then
+                fusecmd dwarfs "$src" "$dst" -o readonly
+            else
+                fusecmd dwarfs "$src" "$dst"
+            fi
+            ;;
+        .sq|.sqxz|.sfs|.sqfs|.squashfs|.sqsh|.sqgz|.sqlz4|.sqzst)
+            which squashfuse >/dev/null 2>&1 || quit "squashfuse is required for FUSE mount of $ext"
+            fusecmd squashfuse "$src" "$dst"
+            ;;
+        .iso|.udf)
+            which fuseiso >/dev/null 2>&1 || quit "fuseiso is required for FUSE mount of $ext"
+            fusecmd fuseiso "$src" "$dst"
+            ;;
+        .ext2|.ext3|.ext4)
+            if which fuse2fs >/dev/null 2>&1; then
+                if [ -n "$ro" ]; then
+                    fusecmd fuse2fs "$src" "$dst" -o ro
+                else
+                    fusecmd fuse2fs "$src" "$dst"
+                fi
+            elif which fuse-ext2 >/dev/null 2>&1; then
+                if [ -n "$ro" ]; then
+                    fusecmd fuse-ext2 "$src" "$dst" -o ro
+                else
+                    fusecmd fuse-ext2 "$src" "$dst" -o rw+
+                fi
+            else
+                quit "fuse2fs or fuse-ext2 is required for FUSE mount of $ext"
+            fi
+            ;;
+        .ntfs)
+            which ntfs-3g >/dev/null 2>&1 || quit "ntfs-3g is required for FUSE mount of $ext"
+            if [ -n "$ro" ]; then
+                fusecmd ntfs-3g -o ro "$src" "$dst"
+            else
+                fusecmd ntfs-3g "$src" "$dst"
+            fi
+            ;;
+        .exfat)
+            which mount.exfat-fuse >/dev/null 2>&1 || quit "mount.exfat-fuse is required for FUSE mount of $ext"
+            if [ -n "$ro" ]; then
+                fusecmd mount.exfat-fuse -o ro "$src" "$dst"
+            else
+                fusecmd mount.exfat-fuse "$src" "$dst"
+            fi
+            ;;
+        .fat|.fat12|.fat16|.fat32|.vfat|.msdos)
+            which fusefat >/dev/null 2>&1 || quit "fusefat is required for FUSE mount of $ext"
+            if [ -n "$ro" ]; then
+                fusecmd fusefat -o ro "$src" "$dst"
+            else
+                fusecmd fusefat "$src" "$dst"
+            fi
+            ;;
+        .erofs)
+            which erofsfuse >/dev/null 2>&1 || quit "erofsfuse is required for FUSE mount of $ext"
+            fusecmd erofsfuse "$src" "$dst"
+            ;;
+        *)
+            quit "FUSE mount is not supported for file type: $ext"
+            ;;
+    esac
+}
+
+function mount_overlay() {
+    local ldir="$1"
+    local udir="$2"
+    local wdir="$3"
+    local dst="$4"
+
+    if [ -n "$use_fuse" ]; then
+        which fuse-overlayfs >/dev/null 2>&1 || quit "fuse-overlayfs is required for FUSE overlay mount"
+        fusecmd fuse-overlayfs -o "lowerdir=$ldir,upperdir=$udir,workdir=$wdir" "$dst"
+    else
+        sudocmd $MOUNT -t overlay none "$dst" \
+            -o "workdir=$wdir,lowerdir=$ldir,upperdir=$udir"
+    fi
+}
+
+function mount_idmap() {
+    local src="$1"
+    local dst="$2"
+
+    if [ -n "$use_fuse" ] && which bindfs >/dev/null 2>&1; then
+        local bmap
+        if bmap=$( build_bindfs_map ); then
+            fusecmd bindfs "--map=$bmap" "$src" "$dst"
+            return $?
+        fi
+    fi
+
+    local bindopts
+    bindopts=$( build_idmap_opts ) || return 1
+    sudocmd $MOUNT -t auto -o "bind,$bindopts" "$src" "$dst"
+}
+
+function build_idmap_opts() {
+    local idmaps=
+    local map old rest new count
+    for map in "${map_uids[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            new="$UID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        idmaps="$idmaps u:$old:$new:$count"
+    done
+    for map in "${map_gids[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            if [ -z "$GID" ]; then
+                GID=$( id -g ) || quit "error get primary gid"
+            fi
+            new="$GID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        idmaps="$idmaps g:$old:$new:$count"
+    done
+    for map in "${map_both[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            new="$UID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        idmaps="$idmaps b:$old:$new:$count"
+    done
+    if [ -n "$idmaps" ]; then
+        echo "X-mount.idmap=${idmaps# }"
+    else
+        return 1
+    fi
+}
+
+function build_bindfs_map() {
+    local bmaps=
+    local map old rest new count
+    for map in "${map_uids[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            new="$UID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        [ "$count" != 1 ] && return 1
+        bmaps="${bmaps:+$bmaps:}$old/$new"
+    done
+    for map in "${map_gids[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            if [ -z "$GID" ]; then
+                GID=$( id -g ) || quit "error get primary gid"
+            fi
+            new="$GID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        [ "$count" != 1 ] && return 1
+        bmaps="${bmaps:+$bmaps:}@$old/@$new"
+    done
+    for map in "${map_both[@]}"; do
+        old="${map%%:*}"
+        if [ "$old" == "$map" ]; then
+            new="$UID"
+            count=1
+        else
+            rest="${map#*:}"
+            new="${rest%%:*}"
+            if [ "$new" == "$rest" ]; then
+                count=1
+            else
+                count="${rest#*:}"
+            fi
+        fi
+        [ "$count" != 1 ] && return 1
+        bmaps="${bmaps:+$bmaps:}$old/$new:@$old/@$new"
+    done
+    if [ -n "$bmaps" ]; then
+        echo "$bmaps"
+    else
+        return 1
+    fi
+}
+
+function is_fuse_mount() {
+    local d="$1"
+    local fstype
+    fstype=$( findmnt -n -o FSTYPE --mountpoint "$d" 2>/dev/null | tail -n 1 )
+    case "$fstype" in
+        fuse|fuse.*|fuseblk|fuseiso)
+            return 0;;
+        *)
+            return 1;;
+    esac
+}
+
+function unmount_dir() {
+    local d="$1"
+    if [ -n "$use_fuse" ] || is_fuse_mount "$d"; then
+        if which fusermount3 >/dev/null 2>&1; then
+            fusecmd fusermount3 -u "$d" && return 0
+        elif which fusermount >/dev/null 2>&1; then
+            fusecmd fusermount -u "$d" && return 0
+        fi
+    fi
+    sudocmd $UMOUNT "$d"
+}
+
+function fusecmd() {
+    if [ -n "$use_sudo" ]; then
+        sudocmd "$@"
+    else
+        _log2 "Execute: $*"
+        "$@"
     fi
 }
 

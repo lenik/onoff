@@ -98,6 +98,9 @@ function main() {
         
         fn="${extmap[$ext]}"
             if [ -z "$fn" ]; then
+                fn="${extmap[${ext,,}]}"
+            fi
+            if [ -z "$fn" ]; then
                 fn="${ext#.}"
             fi
             _log2 "Functionality: $fn"

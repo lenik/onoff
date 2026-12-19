@@ -1,12 +1,46 @@
 # fs image types
 
+# Linux filesystems
 .ext2 = img
 .ext3 = img
 .ext4 = img
-.iso = img
+.btrfs = img
+.xfs = img
+.jfs = img
+.reiserfs = img
+.f2fs = img
+.minix = img
+.cramfs = img
+.romfs = img
+
+# Read-only compressed filesystems
 .sq = img
 .sqxz = img
+.sfs = img
+.sqfs = img
+.squashfs = img
+.sqsh = img
+.sqgz = img
+.sqlz4 = img
+.sqzst = img
+.dwarfs = img
+.dw = img
+.erofs = img
+
+# Optical and generic disk images
+.iso = img
+.udf = img
+.img = img
+.dmg = img
+.hfs = img
+.hfsplus = img
+
+# Windows / FAT filesystems
 .ntfs = img
 .fat = img
+.fat12 = img
+.fat16 = img
 .fat32 = img
+.vfat = img
+.msdos = img
 .exfat = img
