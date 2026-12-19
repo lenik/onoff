@@ -1,4 +1,6 @@
 !meson*.build
+!debian/source/
+!packaging/rpm/*.spec
 **/debian/*.EX
 **/debian/*.after
 **/debian/*.before
