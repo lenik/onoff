@@ -568,21 +568,26 @@ function build_bindfs_map() {
     fi
 }
 
-function is_fuse_mount() {
+function is_user_fuse_mount() {
     local d="$1"
-    local fstype
-    fstype=$( findmnt -n -o FSTYPE --mountpoint "$d" 2>/dev/null | tail -n 1 )
+    local line fstype opts
+    line=$( findmnt -n -o FSTYPE,OPTIONS --mountpoint "$d" 2>/dev/null | tail -n 1 )
+    fstype="${line%% *}"
+    opts="${line#* }"
     case "$fstype" in
         fuse|fuse.*|fuseblk|fuseiso)
-            return 0;;
-        *)
-            return 1;;
+            case ",$opts," in
+                *",user_id=$UID,"*)
+                    return 0;;
+            esac
+            ;;
     esac
+    return 1
 }
 
 function unmount_dir() {
     local d="$1"
-    if [ -n "$use_fuse" ] || is_fuse_mount "$d"; then
+    if [ -n "$use_fuse" ] || is_user_fuse_mount "$d"; then
         if which fusermount3 >/dev/null 2>&1; then
             fusecmd fusermount3 -u "$d" && return 0
         elif which fusermount >/dev/null 2>&1; then
