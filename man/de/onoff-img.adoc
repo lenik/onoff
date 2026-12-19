@@ -1,0 +1,78 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Benutzerbefehle
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+onoff-img - Dateisystemabbilder mit optionalem Overlay und UID/GID-Mapping ein- und aushängen
+
+== Übersicht
+
+*onoff-img* [_OPTION_]... (*on*|*off*) _ABBILD_...
+
+== Beschreibung
+
+*onoff-img* ist das Dateisystemabbild-Untermodul von *onoff*(1). Es hängt
+Dateisystemabbilder (`.ext2`/`.ext3`/`.ext4`, `.btrfs`, `.xfs`, `.sq*`,
+`.dwarfs`/`.dw`, `.erofs`, `.iso`, `.udf`, `.ntfs`, `.fat*`, `.exfat`) ein und
+aus und legt bei vorhandenem `.ovl`- oder `.overlay`-Verzeichnis automatisch
+ein beschreibbares OverlayFS darüber.
+
+== Optionen
+
+*-f, --fuse*::
+  Verwendet FUSE-Werkzeuge (`dwarfs`, `squashfuse`, `fuseiso`, `fuse2fs`,
+  `ntfs-3g`, `mount.exfat-fuse`, `fusefat`, `erofsfuse`, `fuse-overlayfs`,
+  `bindfs`) anstelle von Kernel-`mount`.
+
+*-r, --read-only*::
+  Deaktiviert das Overlay-Einhängen auch bei vorhandenem `.ovl`/`.overlay`.
+
+*-s, --sudo*::
+  Erzwingt `sudo` bei Mount-/Unmount-Befehlen (einschließlich FUSE).
+
+*-t, --use-rotmp*::
+  Hängt die schreibgeschützte untere Ebene in `.<name>.rotmp` ein.
+
+*-O, --overlay-in*=_VERZ_::
+  Hängt das endgültige OverlayFS unter `_VERZ_/<name>` ein.
+
+*-u, --map-uid*=_ALT_[:_NEU_[:_ANZAHL_]]::
+  Schreibt UIDs über ein zwischengeschaltetes Bind-idmap-Overlay um
+  (`X-mount.idmap` bzw. `bindfs` bei `-f`). Standard für `_NEU_` ist `$UID`.
+
+*-g, --map-gid*=_ALT_[:_NEU_[:_ANZAHL_]]::
+  Schreibt GIDs über ein Bind-idmap-Overlay um.
+
+*-b, --map-both*=_ALT_[:_NEU_[:_ANZAHL_]]::
+  Schreibt sowohl UIDs als auch GIDs über ein Bind-idmap-Overlay um.
+
+*-q, --quiet*::
+  Verringert die Ausführlichkeit.
+
+*-v, --verbose*::
+  Erhöht die Ausführlichkeit.
+
+*-h, --help*::
+  Gibt eine kurze Hilfe aus und beendet sich erfolgreich.
+
+*--version*::
+  Gibt Versions- und Lizenzinformationen aus und beendet sich erfolgreich.
+
+== Siehe auch
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== Autor
+
+Geschrieben von {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+Lizenz AGPL-3.0-or-later. Vollständiger Lizenztext siehe Datei LICENSE.

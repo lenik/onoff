@@ -1,0 +1,62 @@
+= onoff(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: 用户命令
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 名称
+
+onoff - 按文件名切换功能的命令行工具（on / off）
+
+== 概要
+
+*on* [_选项_]... [_文件_]...
+
+*off* [_选项_]... [_文件_]...
+
+*onoff* [_选项_]... [_文件_]...
+
+== 描述
+
+*onoff* 根据每个文件的扩展名选择对应的子模块，并执行开启（*on*）或关闭（*off*）操作。
+扩展名到子模块的映射文件从 `/usr/share/onoff/mapping/*` 和 `$HOME/.config/mapping/*` 加载。
+
+通过 *on* 符号链接调用时，*onoff* 会启用每个目标（例如通过 *onoff-img*(1) 挂载文件系统镜像）；
+通过 *off* 符号链接调用时，则会停用每个目标。
+
+如果目标参数是一个目录或不存在，且存在唯一匹配 `<参数>.*` 的同级文件，*onoff* 会自动解析到该文件。
+
+== 选项
+
+*-o, --opt*=_选项_::
+  将选项参数转发给调用的子模块。可重复指定。
+
+*-q, --quiet*::
+  降低日志详细程度（同时转发给子模块）。
+
+*-v, --verbose*::
+  提高日志详细程度（同时转发给子模块）。
+
+*-h, --help*::
+  打印用法摘要并正常退出。
+
+*--version*::
+  打印版本和许可证信息并正常退出。
+
+== 参见
+
+*onoff-img*(1)
+
+== 作者
+
+由 {project-author} <{project-email}> 编写。
+
+== 版权
+
+Copyright (C) {project-year} {project-author}。
+许可证：AGPL-3.0-or-later。
+本程序为自由软件，您可以在 GNU Affero 通用公共许可证条款下重新分发和修改它。
+本程序不提供任何担保。完整许可条款请参见源码中的 LICENSE 文件。

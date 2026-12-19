@@ -1,0 +1,67 @@
+= onoff(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+onoff - filename-based functionality toggler (on / off)
+
+== Synopsis
+
+*on* [_OPTION_]... [_FILE_]...
+
+*off* [_OPTION_]... [_FILE_]...
+
+*onoff* [_OPTION_]... [_FILE_]...
+
+== Description
+
+*onoff* dispatches enable (*on*) or disable (*off*) actions to a sub-module
+selected by each file's extension. Extension-to-module mappings are loaded from
+`/usr/share/onoff/mapping/*` and `$HOME/.config/mapping/*`.
+
+When invoked through the *on* symlink, *onoff* activates each target (for
+example, mounting filesystem images via *onoff-img*(1)). When invoked through
+the *off* symlink, it deactivates each target.
+
+If a target argument is a directory or does not exist, and exactly one sibling
+matching `<arg>.*` exists, *onoff* automatically resolves that sibling file.
+
+== Options
+
+*-o, --opt*=_OPTIONS_::
+  Forward an option argument to the invoked sub-module. May be repeated.
+
+*-q, --quiet*::
+  Decrease log verbosity (also forwarded to the sub-module).
+
+*-v, --verbose*::
+  Increase log verbosity (also forwarded to the sub-module).
+
+*-h, --help*::
+  Print usage summary and exit successfully.
+
+*--version*::
+  Print version and license information and exit successfully.
+
+== See Also
+
+*onoff-img*(1)
+
+== Author
+
+Written by {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+License AGPL-3.0-or-later.
+This is free software: you are free to change and redistribute it under the
+terms of the GNU Affero General Public License.
+There is NO WARRANTY, to the extent permitted by law.
+See the LICENSE file in the source distribution for the full license text.

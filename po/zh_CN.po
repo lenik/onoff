@@ -1,0 +1,88 @@
+# Simplified Chinese translations for onoff.
+# Copyright (C) 2026 Lenik (谢继雷)
+# This file is distributed under the same license as the onoff package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: onoff 0.2.0\n"
+"Report-Msgid-Bugs-To: onoff@bodz.net\n"
+"POT-Creation-Date: 2026-12-19 16:36+0800\n"
+"PO-Revision-Date: 2026-12-19 16:36+0800\n"
+"Last-Translator: Lenik <onoff@bodz.net>\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: onoff.in:6
+msgid "Filename-based functionality toggler"
+msgstr "按文件名切换功能的命令行工具"
+
+#: onoff.in:10
+msgid "Send options to the sub-module"
+msgstr "将选项传递给子模块"
+
+#: onoff.in:45 onoff-img.in:67
+msgid "invalid option: %s"
+msgstr "无效选项：%s"
+
+#: onoff.in:60
+msgid "Unknown program name: %s"
+msgstr "未知程序名：%s"
+
+#: onoff.in:112
+msgid "File isn't supported: %s, ignored."
+msgstr "不支持该文件：%s，已忽略。"
+
+#: onoff.in:116
+msgid "Turn %s %s: %s"
+msgstr "切换 %s %s：%s"
+
+#: onoff-img.in:6
+msgid "Filesystem image mount/unmount helper"
+msgstr "文件系统镜像挂载与卸载助手"
+
+#: onoff-img.in:10
+msgid "Use FUSE to mount image and overlay"
+msgstr "使用 FUSE 挂载镜像与叠加层"
+
+#: onoff-img.in:11
+msgid "Disable overlay mount"
+msgstr "禁用叠加层挂载"
+
+#: onoff-img.in:12
+msgid "Use sudo to execute mount/umount"
+msgstr "使用 sudo 执行 mount/umount"
+
+#: onoff-img.in:13
+msgid "Mount lowerdir (readonly) in different dir"
+msgstr "将只读下层目录挂载到独立目录"
+
+#: onoff-img.in:14
+msgid "Mount overlayfs in specific dir"
+msgstr "将 overlayfs 挂载到指定目录"
+
+#: onoff-img.in:15
+msgid "Rewrite UID (via bind idmap overlay)"
+msgstr "重写 UID（通过 bind idmap 叠加层）"
+
+#: onoff-img.in:16
+msgid "Rewrite GID (via bind idmap overlay)"
+msgstr "重写 GID（通过 bind idmap 叠加层）"
+
+#: onoff-img.in:17
+msgid "Rewrite both UID/GID (via bind idmap overlay)"
+msgstr "同时重写 UID/GID（通过 bind idmap 叠加层）"
+
+#: onoff-img.in:73
+msgid "Syntax: %s action image..."
+msgstr "用法：%s 动作 镜像..."
+
+#: onoff-img.in:79
+msgid "Invalid action: %s"
+msgstr "无效动作：%s"
+
+#: onoff-img.in:273
+msgid "Mount overlay succeeded."
+msgstr "叠加层挂载成功。"

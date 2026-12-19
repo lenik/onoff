@@ -1,0 +1,78 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: 사용자 명령
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 이름
+
+onoff-img - 오버레이 및 UID/GID 매핑을 지원하는 파일 시스템 이미지 마운트/언마운트 도구
+
+== 개요
+
+*onoff-img* [_옵션_]... (*on*|*off*) _이미지_...
+
+== 설명
+
+*onoff-img* 는 *onoff*(1) 의 파일 시스템 이미지 하위 모듈입니다.
+`.ext2`/`.ext3`/`.ext4`, `.btrfs`, `.xfs`, `.sq*`, `.dwarfs`/`.dw`, `.erofs`,
+`.iso`, `.udf`, `.ntfs`, `.fat*`, `.exfat` 등의 이미지를 마운트 및 언마운트하며,
+일치하는 `.ovl` 또는 `.overlay` 디렉터리가 있으면 쓰기 가능한 overlayfs 를
+자동으로 구성합니다.
+
+== 옵션
+
+*-f, --fuse*::
+  커널 `mount` 대신 FUSE 도구(`dwarfs`, `squashfuse`, `fuseiso`, `fuse2fs`,
+  `ntfs-3g`, `mount.exfat-fuse`, `fusefat`, `erofsfuse`, `fuse-overlayfs`,
+  `bindfs`)를 사용합니다.
+
+*-r, --read-only*::
+  `.ovl`/`.overlay` 디렉터리가 있더라도 오버레이 마운트를 비활성화합니다.
+
+*-s, --sudo*::
+  마운트/언마운트 명령 실행 시 `sudo` 를 강제 사용합니다.
+
+*-t, --use-rotmp*::
+  읽기 전용 하위 계층을 별도의 `.<이름>.rotmp` 디렉터리에 마운트합니다.
+
+*-O, --overlay-in*=_디렉터리_::
+  최종 overlayfs 를 `_디렉터리_/<이름>` 아래에 마운트합니다.
+
+*-u, --map-uid*=_이전_[:_새값_[:_개수_]]::
+  중간 bind idmap 오버레이(`X-mount.idmap`, `-f` 에서는 `bindfs`)를 통해 UID 를
+  재매핑합니다. `_새값_` 생략 시 현재 `$UID` 를 사용합니다.
+
+*-g, --map-gid*=_이전_[:_새값_[:_개수_]]::
+  중간 bind idmap 오버레이를 통해 GID 를 재매핑합니다.
+
+*-b, --map-both*=_이전_[:_새값_[:_개수_]]::
+  중간 bind idmap 오버레이를 통해 UID 와 GID 모두 재매핑합니다.
+
+*-q, --quiet*::
+  로그 출력 수준을 낮춥니다.
+
+*-v, --verbose*::
+  로그 출력 수준을 높입니다.
+
+*-h, --help*::
+  사용법 요약을 출력하고 정상 종료합니다.
+
+*--version*::
+  버전 및 라이선스 정보를 출력하고 정상 종료합니다.
+
+== 관련 항목
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== 작성자
+
+{project-author} <{project-email}>
+
+== 저작권
+
+Copyright (C) {project-year} {project-author}.
+라이선스: AGPL-3.0-or-later. 전체 라이선스 전문은 LICENSE 파일을 참조하세요.

@@ -1,0 +1,78 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Comandi utente
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nome
+
+onoff-img - monta e smonta immagini di filesystem con overlay e mappatura UID/GID opzionali
+
+== Sinossi
+
+*onoff-img* [_OPZIONE_]... (*on*|*off*) _IMMAGINE_...
+
+== Descrizione
+
+*onoff-img* è il sottomodulo per immagini di filesystem di *onoff*(1). Monta e
+smonta immagini (`.ext2`/`.ext3`/`.ext4`, `.btrfs`, `.xfs`, `.sq*`,
+`.dwarfs`/`.dw`, `.erofs`, `.iso`, `.udf`, `.ntfs`, `.fat*`, `.exfat`) e
+sovrappone automaticamente un overlayfs scrivibile se è presente una directory
+`.ovl` o `.overlay`.
+
+== Opzioni
+
+*-f, --fuse*::
+  Usa strumenti FUSE (`dwarfs`, `squashfuse`, `fuseiso`, `fuse2fs`, `ntfs-3g`,
+  `mount.exfat-fuse`, `fusefat`, `erofsfuse`, `fuse-overlayfs`, `bindfs`)
+  invece di `mount` del kernel.
+
+*-r, --read-only*::
+  Disabilita il montaggio overlay anche se esiste `.ovl`/`.overlay`.
+
+*-s, --sudo*::
+  Forza l'uso di `sudo` per i comandi di montaggio e smontaggio.
+
+*-t, --use-rotmp*::
+  Monta il livello inferiore in sola lettura in `.<nome>.rotmp`.
+
+*-O, --overlay-in*=_DIR_::
+  Monta l'overlayfs finale sotto `_DIR_/<nome>`.
+
+*-u, --map-uid*=_VECCHIO_[:_NUOVO_[:_CONTEGGIO_]]::
+  Riscrive l'UID tramite un overlay bind idmap intermedio (`X-mount.idmap` o
+  `bindfs` con `-f`). Predefinito `$UID` se `_NUOVO_` è omesso.
+
+*-g, --map-gid*=_VECCHIO_[:_NUOVO_[:_CONTEGGIO_]]::
+  Riscrive il GID tramite un overlay bind idmap intermedio.
+
+*-b, --map-both*=_VECCHIO_[:_NUOVO_[:_CONTEGGIO_]]::
+  Riscrive sia UID che GID tramite un overlay bind idmap intermedio.
+
+*-q, --quiet*::
+  Riduce la verbosità.
+
+*-v, --verbose*::
+  Aumenta la verbosità.
+
+*-h, --help*::
+  Mostra il riepilogo dell'uso ed esce con successo.
+
+*--version*::
+  Mostra versione e licenza ed esce con successo.
+
+== Vedere anche
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== Autore
+
+Scritto da {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+Licenza AGPL-3.0-or-later. Vedere il file LICENSE per il testo completo.

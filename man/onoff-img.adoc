@@ -1,0 +1,84 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+onoff-img - mount and unmount filesystem images with optional overlay and UID/GID mapping
+
+== Synopsis
+
+*onoff-img* [_OPTION_]... (*on*|*off*) _IMAGE_...
+
+== Description
+
+*onoff-img* is the filesystem image sub-module of *onoff*(1). It mounts and
+unmounts filesystem images (such as `.ext2`/`.ext3`/`.ext4`, `.btrfs`, `.xfs`,
+`.sq*`, `.dwarfs`/`.dw`, `.erofs`, `.iso`, `.udf`, `.ntfs`, `.fat*`, `.exfat`)
+and automatically stacks a read-write overlayfs when a matching `.ovl` or
+`.overlay` directory is present.
+
+== Options
+
+*-f, --fuse*::
+  Use FUSE tools (`dwarfs`, `squashfuse`, `fuseiso`, `fuse2fs`, `ntfs-3g`,
+  `mount.exfat-fuse`, `fusefat`, `erofsfuse`, `fuse-overlayfs`, `bindfs`)
+  instead of kernel `mount`, avoiding root privileges where possible.
+
+*-r, --read-only*::
+  Disable read-write overlay mounting even if an `.ovl`/`.overlay` directory
+  exists.
+
+*-s, --sudo*::
+  Force `sudo` when executing mount/unmount commands (including FUSE commands).
+
+*-t, --use-rotmp*::
+  Mount the read-only lower layer in a separate `.<name>.rotmp` directory.
+
+*-O, --overlay-in*=_DIR_::
+  Mount the final overlayfs under `_DIR_/<name>`.
+
+*-u, --map-uid*=_OLD_[:_NEW_[:_COUNT_]]::
+  Rewrite UID via an intermediate bind idmap overlay (`X-mount.idmap`, or
+  `bindfs` under `-f`). Defaults to current `$UID` when `_NEW_` is omitted.
+
+*-g, --map-gid*=_OLD_[:_NEW_[:_COUNT_]]::
+  Rewrite GID via an intermediate bind idmap overlay. Defaults to current
+  primary GID when `_NEW_` is omitted.
+
+*-b, --map-both*=_OLD_[:_NEW_[:_COUNT_]]::
+  Rewrite both UID and GID via an intermediate bind idmap overlay.
+
+*-q, --quiet*::
+  Decrease log verbosity.
+
+*-v, --verbose*::
+  Increase log verbosity.
+
+*-h, --help*::
+  Print usage summary and exit successfully.
+
+*--version*::
+  Print version and license information and exit successfully.
+
+== See Also
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== Author
+
+Written by {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+License AGPL-3.0-or-later.
+This is free software: you are free to change and redistribute it under the
+terms of the GNU Affero General Public License.
+There is NO WARRANTY, to the extent permitted by law.
+See the LICENSE file in the source distribution for the full license text.

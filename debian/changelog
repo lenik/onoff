@@ -1,0 +1,17 @@
+onoff (0.2.0) unstable; urgency=medium
+
+  * Refactor build system from Autotools to Meson.
+  * Align project layout with Zephyr template (LICENSE, debian/rules,
+    man/*.adoc, bash completion, packaging/rpm/onoff.spec, CI workflows).
+  * Add gettext i18n support with L1 translations (fr, it, de, es_MX,
+    zh_CN, ja, ko, ar) and Simplified Chinese README-zh_CN.md.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 16:35:00 +0800
+
+onoff (0.1.5) unstable; urgency=medium
+
+  * Add more filesystem image types (.dwarfs, .erofs, .btrfs, .xfs, etc.).
+  * Add -f/--fuse option for userspace FUSE mounts and fuse-overlayfs.
+  * Add -u/-g/-b options for UID/GID bind idmap overlay.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 16:20:00 +0800

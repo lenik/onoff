@@ -1,0 +1,63 @@
+= onoff(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Comandi utente
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nome
+
+onoff - commutatore di funzionalità basato sul nome del file (on / off)
+
+== Sinossi
+
+*on* [_OPZIONE_]... [_FILE_]...
+
+*off* [_OPZIONE_]... [_FILE_]...
+
+*onoff* [_OPZIONE_]... [_FILE_]...
+
+== Descrizione
+
+*onoff* invia le azioni di attivazione (*on*) o disattivazione (*off*) a un
+sottomodulo scelto in base all'estensione di ciascun file. Le mappature vengono
+caricate da `/usr/share/onoff/mapping/*` e `$HOME/.config/mapping/*`.
+
+Invocato tramite il collegamento simbolico *on*, attiva ogni destinazione (ad
+esempio montando immagini con *onoff-img*(1)). Invocato tramite *off*, la
+disattiva.
+
+Se un argomento è una directory o non esiste ed esiste un solo file fratello
+`<arg>.*`, *onoff* lo risolve automaticamente.
+
+== Opzioni
+
+*-o, --opt*=_OPZIONI_::
+  Inoltra un'opzione al sottomodulo invocato. Può essere ripetuto.
+
+*-q, --quiet*::
+  Riduce la verbosità dei log (inoltrato al sottomodulo).
+
+*-v, --verbose*::
+  Aumenta la verbosità dei log (inoltrato al sottomodulo).
+
+*-h, --help*::
+  Mostra il riepilogo dell'uso ed esce con successo.
+
+*--version*::
+  Mostra versione e licenza ed esce con successo.
+
+== Vedere anche
+
+*onoff-img*(1)
+
+== Autore
+
+Scritto da {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+Licenza AGPL-3.0-or-later. Vedere il file LICENSE per il testo completo.

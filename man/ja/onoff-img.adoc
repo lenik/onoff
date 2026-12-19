@@ -1,0 +1,78 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: ユーザーコマンド
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 名前
+
+onoff-img - オーバーレイおよび UID/GID マッピング対応ファイルシステムイメージのマウント・アンマウント
+
+== 書式
+
+*onoff-img* [_オプション_]... (*on*|*off*) _イメージ_...
+
+== 説明
+
+*onoff-img* は *onoff*(1) のファイルシステムイメージ用サブモジュールです。
+`.ext2`/`.ext3`/`.ext4`、`.btrfs`、`.xfs`、`.sq*`、`.dwarfs`/`.dw`、`.erofs`、
+`.iso`、`.udf`、`.ntfs`、`.fat*`、`.exfat` などのイメージをマウントおよびアンマウントし、
+対応する `.ovl` または `.overlay` ディレクトリが存在する場合は書き込み可能な
+overlayfs を自動的に重ねます。
+
+== オプション
+
+*-f, --fuse*::
+  カーネルの `mount` の代わりに FUSE ツール（`dwarfs`、`squashfuse`、`fuseiso`、
+  `fuse2fs`、`ntfs-3g`、`mount.exfat-fuse`、`fusefat`、`erofsfuse`、
+  `fuse-overlayfs`、`bindfs`）を使用します。
+
+*-r, --read-only*::
+  `.ovl`/`.overlay` ディレクトリがあってもオーバーレイマウントを無効にします。
+
+*-s, --sudo*::
+  マウント・アンマウントコマンドの実行時に `sudo` を強制使用します。
+
+*-t, --use-rotmp*::
+  読み取り専用の下層を独立した `.<名前>.rotmp` にマウントします。
+
+*-O, --overlay-in*=_ディレクトリ_::
+  最終的な overlayfs を `_ディレクトリ_/<名前>` にマウントします。
+
+*-u, --map-uid*=_旧値_[:_新値_[:_個数_]]::
+  中間の bind idmap オーバーレイ（`X-mount.idmap`、`-f` 時は `bindfs`）経由で
+  UID を書き換えます。`_新値_` 省略時は現在の `$UID` を使用します。
+
+*-g, --map-gid*=_旧値_[:_新値_[:_個数_]]::
+  中間の bind idmap オーバーレイ経由で GID を書き換えます。
+
+*-b, --map-both*=_旧値_[:_新値_[:_個数_]]::
+  中間の bind idmap オーバーレイ経由で UID と GID の両方を書き換えます。
+
+*-q, --quiet*::
+  ログ出力を減らします。
+
+*-v, --verbose*::
+  ログ出力を増やします。
+
+*-h, --help*::
+  使い方を表示して正常終了します。
+
+*--version*::
+  バージョンとライセンス情報を表示して正常終了します。
+
+== 関連項目
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== 著者
+
+{project-author} <{project-email}>
+
+== 著作権
+
+Copyright (C) {project-year} {project-author}.
+ライセンス: AGPL-3.0-or-later。詳細はソース配布物の LICENSE ファイルを参照してください。

@@ -1,12 +1,12 @@
 Source: onoff
 Section: utils
 Priority: optional
-Maintainer: Lenik (谢继雷) <lenik@bodz.net>
-Build-Depends: debhelper-compat (= 13)
-Standards-Version: 3.9.5
-Homepage: http://uni.bodz.net/util/onoff
-Vcs-Git: git://git.bodz.net/uni.git
-Vcs-Browser: http://git.bodz.net/uni/util/onoff
+Maintainer: Lenik (谢继雷) <onoff@bodz.net>
+Build-Depends: debhelper-compat (= 13), meson, ninja-build, asciidoctor, gettext
+Standards-Version: 4.7.0
+Homepage: https://github.com/lenik/onoff
+Vcs-Git: https://github.com/lenik/onoff.git
+Vcs-Browser: https://github.com/lenik/onoff
 
 Package: onoff
 Architecture: all

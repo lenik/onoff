@@ -1,0 +1,78 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Comandos de usuario
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nombre
+
+onoff-img - montar y desmontar imágenes de sistemas de archivos con superposición y mapeo UID/GID opcionales
+
+== Sinopsis
+
+*onoff-img* [_OPCIÓN_]... (*on*|*off*) _IMAGEN_...
+
+== Descripción
+
+*onoff-img* es el submódulo de imágenes de sistemas de archivos de *onoff*(1).
+Monta y desmonta imágenes (`.ext2`/`.ext3`/`.ext4`, `.btrfs`, `.xfs`, `.sq*`,
+`.dwarfs`/`.dw`, `.erofs`, `.iso`, `.udf`, `.ntfs`, `.fat*`, `.exfat`) y apila
+automáticamente un overlayfs de lectura-escritura si existe un directorio
+`.ovl` o `.overlay`.
+
+== Opciones
+
+*-f, --fuse*::
+  Usa herramientas FUSE (`dwarfs`, `squashfuse`, `fuseiso`, `fuse2fs`,
+  `ntfs-3g`, `mount.exfat-fuse`, `fusefat`, `erofsfuse`, `fuse-overlayfs`,
+  `bindfs`) en lugar del `mount` del núcleo.
+
+*-r, --read-only*::
+  Deshabilita el montaje overlay aunque exista `.ovl`/`.overlay`.
+
+*-s, --sudo*::
+  Fuerza el uso de `sudo` para los comandos de montaje y desmontaje.
+
+*-t, --use-rotmp*::
+  Monta la capa inferior de solo lectura en `.<nombre>.rotmp`.
+
+*-O, --overlay-in*=_DIR_::
+  Monta el overlayfs final en `_DIR_/<nombre>`.
+
+*-u, --map-uid*=_ANTIGUO_[:_NUEVO_[:_CANTIDAD_]]::
+  Reescribe el UID mediante una superposición bind idmap intermedia
+  (`X-mount.idmap`, o `bindfs` con `-f`). Usa `$UID` si se omite `_NUEVO_`.
+
+*-g, --map-gid*=_ANTIGUO_[:_NUEVO_[:_CANTIDAD_]]::
+  Reescribe el GID mediante una superposición bind idmap intermedia.
+
+*-b, --map-both*=_ANTIGUO_[:_NUEVO_[:_CANTIDAD_]]::
+  Reescribe tanto UID como GID mediante una superposición bind idmap intermedia.
+
+*-q, --quiet*::
+  Disminuye el nivel de detalle.
+
+*-v, --verbose*::
+  Aumenta el nivel de detalle.
+
+*-h, --help*::
+  Muestra el resumen de uso y sale con éxito.
+
+*--version*::
+  Muestra la versión y la licencia y sale con éxito.
+
+== Véase también
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== Autor
+
+Escrito por {project-author} <{project-email}>.
+
+== Derechos de autor
+
+Copyright (C) {project-year} {project-author}.
+Licencia AGPL-3.0-or-later. Consulte el archivo LICENSE para el texto completo.

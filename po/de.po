@@ -1,0 +1,88 @@
+# German translations for onoff.
+# Copyright (C) 2026 Lenik (谢继雷)
+# This file is distributed under the same license as the onoff package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: onoff 0.2.0\n"
+"Report-Msgid-Bugs-To: onoff@bodz.net\n"
+"POT-Creation-Date: 2026-12-19 16:36+0800\n"
+"PO-Revision-Date: 2026-12-19 16:36+0800\n"
+"Last-Translator: Lenik <onoff@bodz.net>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: onoff.in:6
+msgid "Filename-based functionality toggler"
+msgstr "Dateinamenbasierter Funktionsumschalter"
+
+#: onoff.in:10
+msgid "Send options to the sub-module"
+msgstr "Optionen an das Untermodul weiterleiten"
+
+#: onoff.in:45 onoff-img.in:67
+msgid "invalid option: %s"
+msgstr "ungültige Option: %s"
+
+#: onoff.in:60
+msgid "Unknown program name: %s"
+msgstr "Unbekannter Programmname: %s"
+
+#: onoff.in:112
+msgid "File isn't supported: %s, ignored."
+msgstr "Datei wird nicht unterstützt: %s, ignoriert."
+
+#: onoff.in:116
+msgid "Turn %s %s: %s"
+msgstr "Schalte %s %s: %s"
+
+#: onoff-img.in:6
+msgid "Filesystem image mount/unmount helper"
+msgstr "Hilfsprogramm zum Ein- und Aushängen von Dateisystemabbildern"
+
+#: onoff-img.in:10
+msgid "Use FUSE to mount image and overlay"
+msgstr "FUSE zum Einhängen von Abbild und Overlay verwenden"
+
+#: onoff-img.in:11
+msgid "Disable overlay mount"
+msgstr "Overlay-Einhängung deaktivieren"
+
+#: onoff-img.in:12
+msgid "Use sudo to execute mount/umount"
+msgstr "sudo zum Ausführen von mount/umount verwenden"
+
+#: onoff-img.in:13
+msgid "Mount lowerdir (readonly) in different dir"
+msgstr "Unteres Verzeichnis (schreibgeschützt) in anderem Verzeichnis einhängen"
+
+#: onoff-img.in:14
+msgid "Mount overlayfs in specific dir"
+msgstr "overlayfs in einem bestimmten Verzeichnis einhängen"
+
+#: onoff-img.in:15
+msgid "Rewrite UID (via bind idmap overlay)"
+msgstr "UID umschreiben (über Bind-idmap-Overlay)"
+
+#: onoff-img.in:16
+msgid "Rewrite GID (via bind idmap overlay)"
+msgstr "GID umschreiben (über Bind-idmap-Overlay)"
+
+#: onoff-img.in:17
+msgid "Rewrite both UID/GID (via bind idmap overlay)"
+msgstr "Sowohl UID als auch GID umschreiben (über Bind-idmap-Overlay)"
+
+#: onoff-img.in:73
+msgid "Syntax: %s action image..."
+msgstr "Syntax: %s Aktion Abbild..."
+
+#: onoff-img.in:79
+msgid "Invalid action: %s"
+msgstr "Ungültige Aktion: %s"
+
+#: onoff-img.in:273
+msgid "Mount overlay succeeded."
+msgstr "Overlay-Einhängung erfolgreich."

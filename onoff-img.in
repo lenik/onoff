@@ -1,18 +1,20 @@
 #!/bin/bash
     : ${RCSID:=$Id: - @VERSION@ @DATE@ @TIME@ - $}
     : ${PACKAGE:=@PACKAGE@}
-    : ${PROGRAM_TITLE:=}
-    : ${PROGRAM_SYNTAX:=[OPTIONS] [--] ...}
+    export TEXTDOMAIN="@PACKAGE@"
+    export TEXTDOMAINDIR="@localedir@"
+    : ${PROGRAM_TITLE:=$"Filesystem image mount/unmount helper"}
+    : ${PROGRAM_SYNTAX:=[OPTIONS] [--] (on|off) IMAGE...}
 
     . shlib-import cliboot
-    option -f --fuse                    'Use FUSE to mount image and overlay'
-    option -r --read-only               'Disable overlay mount'
-    option -s --sudo                    'Use sudo to execute mount/umount'
-    option -t --use-rotmp               'Mount lowerdir (readonly) in different dir'
-    option -O --overlay-in =DIR         'Mount overlayfs in specific dir'
-    option -u --map-uid ="OLD[:NEW]"    'Rewrite UID (via bind idmap overlay)'
-    option -g --map-gid ="OLD[:NEW]"    'Rewrite GID (via bind idmap overlay)'
-    option -b --map-both ="OLD[:NEW]"   'Rewrite both UID/GID (via bind idmap overlay)'
+    option -f --fuse                    $"Use FUSE to mount image and overlay"
+    option -r --read-only               $"Disable overlay mount"
+    option -s --sudo                    $"Use sudo to execute mount/umount"
+    option -t --use-rotmp               $"Mount lowerdir (readonly) in different dir"
+    option -O --overlay-in =DIR         $"Mount overlayfs in specific dir"
+    option -u --map-uid ="OLD[:NEW]"    $"Rewrite UID (via bind idmap overlay)"
+    option -g --map-gid ="OLD[:NEW]"    $"Rewrite GID (via bind idmap overlay)"
+    option -b --map-both ="OLD[:NEW]"   $"Rewrite both UID/GID (via bind idmap overlay)"
     option -q --quiet
     option -v --verbose
     option -h --help
@@ -62,19 +64,19 @@ function setopt() {
         --version)
             show_version; exit;;
         *)
-            quit "invalid option: $1";;
+            quit "$(printf $"invalid option: %s" "$1")";;
     esac
 }
 
 function main() {
     if [ $# -lt 2 ]; then
-        quit "Syntax: $0 action image..."
+        quit "$(printf $"Syntax: %s action image..." "$0")"
     fi
 
     act="$1"
     shift
     if [ "$act" != on -a "$act" != off ]; then
-        quit "Invalid action: $act"
+        quit "$(printf $"Invalid action: %s" "$act")"
     fi
 
     for img in "$@"; do
@@ -268,7 +270,7 @@ function on() {
         quit "Can't mount overlay $ovl_lower+$ovl."
     fi
 
-    _log1 "Mount overlay succeeded."
+    _log1 $"Mount overlay succeeded."
 }
 
 function off() {

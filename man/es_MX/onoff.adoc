@@ -1,0 +1,63 @@
+= onoff(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Comandos de usuario
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nombre
+
+onoff - alternador de funcionalidades basado en el nombre de archivo (on / off)
+
+== Sinopsis
+
+*on* [_OPCIÓN_]... [_ARCHIVO_]...
+
+*off* [_OPCIÓN_]... [_ARCHIVO_]...
+
+*onoff* [_OPCIÓN_]... [_ARCHIVO_]...
+
+== Descripción
+
+*onoff* envía acciones de activación (*on*) o desactivación (*off*) a un
+submódulo seleccionado según la extensión de cada archivo. Las asignaciones se
+cargan desde `/usr/share/onoff/mapping/*` y `$HOME/.config/mapping/*`.
+
+Al invocarse mediante el enlace simbólico *on*, activa cada destino (por
+ejemplo, montando imágenes con *onoff-img*(1)). Al invocarse mediante *off*, lo
+desactiva.
+
+Si un argumento es un directorio o no existe y existe exactamente un archivo
+hermano `<arg>.*`, *onoff* resuelve automáticamente ese archivo.
+
+== Opciones
+
+*-o, --opt*=_OPCIONES_::
+  Reenvía una opción al submódulo invocado. Puede repetirse.
+
+*-q, --quiet*::
+  Disminuye el nivel de detalle del registro (reenviado al submódulo).
+
+*-v, --verbose*::
+  Aumenta el nivel de detalle del registro (reenviado al submódulo).
+
+*-h, --help*::
+  Muestra el resumen de uso y sale con éxito.
+
+*--version*::
+  Muestra la versión y la licencia y sale con éxito.
+
+== Véase también
+
+*onoff-img*(1)
+
+== Autor
+
+Escrito por {project-author} <{project-email}>.
+
+== Derechos de autor
+
+Copyright (C) {project-year} {project-author}.
+Licencia AGPL-3.0-or-later. Consulte el archivo LICENSE para el texto completo.

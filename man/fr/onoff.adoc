@@ -1,0 +1,63 @@
+= onoff(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Commandes utilisateur
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nom
+
+onoff - bascule de fonctionnalités basée sur le nom de fichier (on / off)
+
+== Synopsis
+
+*on* [_OPTION_]... [_FICHIER_]...
+
+*off* [_OPTION_]... [_FICHIER_]...
+
+*onoff* [_OPTION_]... [_FICHIER_]...
+
+== Description
+
+*onoff* délègue les actions d'activation (*on*) ou de désactivation (*off*) à un
+sous-module choisi selon l'extension de chaque fichier. Les correspondances
+d'extensions sont chargées depuis `/usr/share/onoff/mapping/*` et
+`$HOME/.config/mapping/*`.
+
+Invoqué via le lien symbolique *on*, *onoff* active chaque cible (par exemple
+en montant une image via *onoff-img*(1)). Invoqué via *off*, il la désactive.
+
+Si un argument est un répertoire ou n'existe pas et qu'un unique fichier voisin
+`<arg>.*` existe, *onoff* résout automatiquement ce fichier.
+
+== Options
+
+*-o, --opt*=_OPTIONS_::
+  Transmet une option au sous-module invoqué. Peut être répété.
+
+*-q, --quiet*::
+  Diminue la verbosité des journaux (transmis au sous-module).
+
+*-v, --verbose*::
+  Augmente la verbosité des journaux (transmis au sous-module).
+
+*-h, --help*::
+  Affiche l'aide et quitte avec succès.
+
+*--version*::
+  Affiche la version et la licence puis quitte avec succès.
+
+== Voir aussi
+
+*onoff-img*(1)
+
+== Auteur
+
+Écrit par {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year} {project-author}.
+Licence AGPL-3.0-or-later. Voir le fichier LICENSE pour le texte complet.

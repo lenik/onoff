@@ -1,11 +1,13 @@
 #!/bin/bash
     : ${RCSID:=$Id: - @VERSION@ @DATE@ @TIME@ - $}
     : ${PACKAGE:=@PACKAGE@}
-    : ${PROGRAM_TITLE:=Filename-based functionality toggler}
+    export TEXTDOMAIN="@PACKAGE@"
+    export TEXTDOMAINDIR="@localedir@"
+    : ${PROGRAM_TITLE:=$"Filename-based functionality toggler"}
     : ${PROGRAM_SYNTAX:=[OPTIONS] [--] ...}
 
     . shlib-import cliboot
-    option -o --opt =OPTIONS    "Send options to the sub-module"
+    option -o --opt =OPTIONS    $"Send options to the sub-module"
     option -q --quiet
     option -v --verbose
     option -h --help
@@ -40,7 +42,7 @@ function setopt() {
         --version)
             show_version; exit;;
         *)
-            quit "invalid option: $1";;
+            quit "$(printf $"invalid option: %s" "$1")";;
     esac
 }
 
@@ -55,7 +57,7 @@ function main() {
         *off*)
             act=off;;
         *)
-            quit "Unknown program name: $binname";;
+            quit "$(printf $"Unknown program name: %s" "$binname")";;
     esac
 
     declare -A extmap
@@ -107,11 +109,11 @@ function main() {
         
         sub="onoff-$fn"
         if ! subf=$( which "$sub" ); then
-            _error "File isn't supported: $f, ignored."
+            _error "$(printf $"File isn't supported: %s, ignored." "$f")"
             continue
         fi
         
-        _log1 "Turn $act $fn: $f"
+        _log1 "$(printf $"Turn %s %s: %s" "$act" "$fn" "$f")"
         "$sub" "${subopts[@]}" $act "$f"
     done
 }

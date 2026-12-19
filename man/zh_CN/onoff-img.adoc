@@ -1,0 +1,77 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: 用户命令
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 名称
+
+onoff-img - 挂载与卸载文件系统镜像（支持叠加层和 UID/GID 映射）
+
+== 概要
+
+*onoff-img* [_选项_]... (*on*|*off*) _镜像_...
+
+== 描述
+
+*onoff-img* 是 *onoff*(1) 的文件系统镜像子模块，用于挂载和卸载常见文件系统镜像
+（如 `.ext2`/`.ext3`/`.ext4`、`.btrfs`、`.xfs`、`.sq*`、`.dwarfs`/`.dw`、`.erofs`、
+`.iso`、`.udf`、`.ntfs`、`.fat*`、`.exfat` 等）。当存在同名的 `.ovl` 或 `.overlay`
+目录时，会自动叠加可写 overlayfs。
+
+== 选项
+
+*-f, --fuse*::
+  使用 FUSE 工具（`dwarfs`、`squashfuse`、`fuseiso`、`fuse2fs`、`ntfs-3g`、
+  `mount.exfat-fuse`、`fusefat`、`erofsfuse`、`fuse-overlayfs`、`bindfs`）
+  代替内核 `mount`，在可能的情况下无需 root 权限。
+
+*-r, --read-only*::
+  即使存在 `.ovl`/`.overlay` 目录，也禁用可写叠加层挂载。
+
+*-s, --sudo*::
+  强制使用 `sudo` 执行挂载与卸载命令（包括 FUSE 命令）。
+
+*-t, --use-rotmp*::
+  将只读下层目录挂载到独立的 `.<名称>.rotmp` 目录中。
+
+*-O, --overlay-in*=_目录_::
+  将最终的 overlayfs 挂载到 `_目录_/<名称>` 下。
+
+*-u, --map-uid*=_旧值_[:_新值_[:_数量_]]::
+  通过中间 bind idmap 叠加层（`X-mount.idmap`，在 `-f` 模式下为 `bindfs`）重写 UID。
+  省略 `_新值_` 时默认为当前 `$UID`。
+
+*-g, --map-gid*=_旧值_[:_新值_[:_数量_]]::
+  通过中间 bind idmap 叠加层重写 GID。省略 `_新值_` 时默认为当前主 GID。
+
+*-b, --map-both*=_旧值_[:_新值_[:_数量_]]::
+  通过中间 bind idmap 叠加层同时重写 UID 和 GID。
+
+*-q, --quiet*::
+  降低日志详细程度。
+
+*-v, --verbose*::
+  提高日志详细程度。
+
+*-h, --help*::
+  打印用法摘要并正常退出。
+
+*--version*::
+  打印版本和许可证信息并正常退出。
+
+== 参见
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== 作者
+
+由 {project-author} <{project-email}> 编写。
+
+== 版权
+
+Copyright (C) {project-year} {project-author}。
+许可证：AGPL-3.0-or-later。完整许可条款请参见源码中的 LICENSE 文件。

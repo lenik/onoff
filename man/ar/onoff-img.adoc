@@ -1,0 +1,77 @@
+= onoff-img(1)
+Lenik (谢继雷) <onoff@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: أوامر المستخدم
+:mansource: onoff
+:man-linkstyle: blue R <>
+:nofooter:
+
+== الاسم
+
+onoff-img - وصل وفصل صور أنظمة الملفات مع طبقة متراكبة وتعيين UID/GID اختيارياً
+
+== الملخص
+
+*onoff-img* [_خيار_]... (*on*|*off*) _صورة_...
+
+== الوصف
+
+*onoff-img* هو الوحدة الفرعية لصور أنظمة الملفات في *onoff*(1). يقوم بوصل وفصل
+صور أنظمة الملفات (`.ext2`/`.ext3`/`.ext4`، `.btrfs`، `.xfs`، `.sq*`،
+`.dwarfs`/`.dw`، `.erofs`، `.iso`، `.udf`، `.ntfs`، `.fat*`، `.exfat`)
+ويضيف تلقائياً طبقة overlayfs قابلة للكتابة عند وجود دليل `.ovl` أو `.overlay`.
+
+== الخيارات
+
+*-f, --fuse*::
+  استخدام أدوات FUSE (`dwarfs`، `squashfuse`، `fuseiso`، `fuse2fs`، `ntfs-3g`،
+  `mount.exfat-fuse`، `fusefat`، `erofsfuse`، `fuse-overlayfs`، `bindfs`)
+  بدلاً من أمر `mount` في النواة.
+
+*-r, --read-only*::
+  تعطيل وصل الطبقة المتراكبة حتى لو وُجد دليل `.ovl`/`.overlay`.
+
+*-s, --sudo*::
+  فرض استخدام `sudo` عند تنفيذ أوامر الوصل والفصل.
+
+*-t, --use-rotmp*::
+  وصل الطبقة السفلية للقراءة فقط في دليل `.<الاسم>.rotmp` منفصل.
+
+*-O, --overlay-in*=_دليل_::
+  وصل طبقة overlayfs النهائية تحت `_دليل_/<الاسم>`.
+
+*-u, --map-uid*=_قديم_[:_جديد_[:_عدد_]]::
+  إعادة تعيين UID عبر طبقة bind idmap وسيطة (`X-mount.idmap` أو `bindfs` مع `-f`).
+  يستخدم `$UID` افتراضياً عند حذف `_جديد_`.
+
+*-g, --map-gid*=_قديم_[:_جديد_[:_عدد_]]::
+  إعادة تعيين GID عبر طبقة bind idmap وسيطة.
+
+*-b, --map-both*=_قديم_[:_جديد_[:_عدد_]]::
+  إعادة تعيين كل من UID وGID عبر طبقة bind idmap وسيطة.
+
+*-q, --quiet*::
+  تقليل تفصيل السجل.
+
+*-v, --verbose*::
+  زيادة تفصيل السجل.
+
+*-h, --help*::
+  طباعة ملخص الاستخدام والخروج بنجاح.
+
+*--version*::
+  طباعة معلومات الإصدار والترخيص والخروج بنجاح.
+
+== انظر أيضاً
+
+*onoff*(1), *mount*(8), *fusermount3*(1)
+
+== المؤلف
+
+كتبه {project-author} <{project-email}>.
+
+== حقوق النشر
+
+Copyright (C) {project-year} {project-author}.
+الترخيص: AGPL-3.0-or-later. راجع ملف LICENSE للاطلاع على النص الكامل للترخيص.
